@@ -5,9 +5,15 @@ public class Interactor : MonoBehaviour
 {
     [SerializeField] private Camera playerCamera;
     [SerializeField] private float interactDistance = 3f;
+    [SerializeField] private InteractionPromptUI promptUI;
+
+    private PickupItem currentPickup;
 
     private void Update()
     {
+        UpdateCurrentTarget();
+        UpdatePrompt();
+
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             Debug.Log("Interact pressed");
@@ -15,29 +21,51 @@ public class Interactor : MonoBehaviour
         }
     }
 
-    private void TryInteract()
+    private void UpdateCurrentTarget()
     {
+        currentPickup = null;
+
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
         {
-            Debug.Log("Ray hit: " + hit.collider.gameObject.name);
+            currentPickup = hit.collider.GetComponent<PickupItem>();
+        }
+    }
 
-            PickupItem pickup = hit.collider.GetComponent<PickupItem>();
+    private void UpdatePrompt()
+    {
+        if (promptUI == null)
+            return;
 
-            if (pickup != null)
-            {
-                Debug.Log("PickupItem found");
-                pickup.Interact();
-            }
-            else
-            {
-                Debug.Log("Hit object has no PickupItem");
-            }
+        if (currentPickup != null)
+        {
+            promptUI.Show($"Press {GetInteractBindingText()} to Pick Up");
         }
         else
         {
-            Debug.Log("Ray hit nothing");
+            promptUI.Hide();
         }
+    }
+
+    private void TryInteract()
+    {
+        if (currentPickup != null)
+        {
+            Debug.Log("PickupItem found");
+            currentPickup.Interact();
+        }
+        else
+        {
+            Debug.Log("No interactable target");
+        }
+    }
+
+    private string GetInteractBindingText()
+    {
+        if (Gamepad.current != null)
+            return "A";
+
+        return "E";
     }
 }

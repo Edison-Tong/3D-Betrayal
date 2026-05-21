@@ -7,7 +7,12 @@ public class PickupItem : MonoBehaviour
     public void Interact()
     {
         Debug.Log("Picked up: " + itemName);
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RegisterItemCollected(itemName);
+        }
+
         gameObject.SetActive(false);
     }
-
 }
