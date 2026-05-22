@@ -8,6 +8,12 @@ public class PickupItem : MonoBehaviour
     {
         Debug.Log("Picked up: " + itemName);
 
+        Inventory inventory = FindFirstObjectByType<Inventory>();
+        if (inventory != null)
+        {
+            inventory.AddItem(itemName);
+        }
+
         if (GameManager.Instance != null)
         {
             GameManager.Instance.RegisterItemCollected(itemName);
