@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PickupItem : MonoBehaviour
+public class PickupItem : MonoBehaviour, IInteractable
 {
     [SerializeField] private string itemName = "Test Item";
 
@@ -20,5 +20,10 @@ public class PickupItem : MonoBehaviour
         }
 
         gameObject.SetActive(false);
+    }
+
+    public string GetInteractionPrompt()
+    {
+        return $"Press E to Pick Up {itemName}";
     }
 }

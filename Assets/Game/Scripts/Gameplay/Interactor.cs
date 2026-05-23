@@ -7,7 +7,7 @@ public class Interactor : MonoBehaviour
     [SerializeField] private float interactDistance = 3f;
     [SerializeField] private InteractionPromptUI promptUI;
 
-    private PickupItem currentPickup;
+    private IInteractable currentInteractable;
 
     private void Update()
     {
@@ -16,20 +16,23 @@ public class Interactor : MonoBehaviour
 
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
-            Debug.Log("Interact pressed");
-            TryInteract();
+            if (currentInteractable != null)
+            {
+                currentInteractable.Interact();
+                UpdatePrompt();
+            }
         }
     }
 
     private void UpdateCurrentTarget()
     {
-        currentPickup = null;
+        currentInteractable = null;
 
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
         {
-            currentPickup = hit.collider.GetComponent<PickupItem>();
+            currentInteractable = hit.collider.GetComponentInParent<IInteractable>();
         }
     }
 
@@ -38,34 +41,18 @@ public class Interactor : MonoBehaviour
         if (promptUI == null)
             return;
 
-        if (currentPickup != null)
+        if (currentInteractable != null)
         {
-            promptUI.Show($"Press {GetInteractBindingText()} to Pick Up");
+            string prompt = currentInteractable.GetInteractionPrompt();
+
+            if (string.IsNullOrEmpty(prompt))
+                promptUI.Hide();
+            else
+                promptUI.Show(prompt);
         }
         else
         {
             promptUI.Hide();
         }
-    }
-
-    private void TryInteract()
-    {
-        if (currentPickup != null)
-        {
-            Debug.Log("PickupItem found");
-            currentPickup.Interact();
-        }
-        else
-        {
-            Debug.Log("No interactable target");
-        }
-    }
-
-    private string GetInteractBindingText()
-    {
-        if (Gamepad.current != null)
-            return "A";
-
-        return "E";
     }
 }
